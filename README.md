@@ -136,16 +136,16 @@ Jenis branch:
 Gunakan format Conventional Commits dengan menyertakan nomor issue:
 
 ```text
-<type>: <description> #<issue-number>
+<type>: <description> (#<issue-number>)
 ```
 
 Contoh:
 
 ```bash
-git commit -m "feat: add product management page #2"
-git commit -m "fix: handle api loading state #8"
-git commit -m "chore: update dependencies #10"
-git commit -m "docs: update frontend documentation #12"
+git commit -m "feat: add product management page (#2)"
+git commit -m "fix: handle api loading state (#8)"
+git commit -m "chore: update dependencies (#10)"
+git commit -m "docs: update frontend documentation (#12)"
 ```
 
 Ketentuan:
@@ -163,14 +163,14 @@ Jika melakukan merge branch secara lokal, sertakan nomor issue pada pesan merge.
 Format:
 
 ```text
-merge: <description> #<issue-number>
+merge: <description> (#<issue-number>)
 ```
 
 Contoh:
 
 ```bash
-git merge feature/2-login --no-ff -m "merge: add login feature #2"
-git merge fix/8-invalid-user-id --no-ff -m "merge: fix invalid user id #8"
+git merge feature/2-login --no-ff -m "merge: add login feature (#2)"
+git merge fix/8-invalid-user-id --no-ff -m "merge: fix invalid user id (#8)"
 ```
 
 Gunakan `--no-ff` jika ingin mempertahankan riwayat merge sebagai merge commit.
