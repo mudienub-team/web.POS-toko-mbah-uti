@@ -1,7 +1,8 @@
 import { isRole } from "./constants";
-import type { StoredAuth } from "./types";
+import type { AuthNotice, StoredAuth } from "./types";
 
 const STORAGE_KEY = "pos.auth";
+const NOTICE_KEY = "pos.auth.notice";
 
 /** Dikirim oleh axios saat backend membalas 401 agar AuthProvider membersihkan state. */
 export const AUTH_UNAUTHORIZED_EVENT = "auth:unauthorized";
@@ -48,3 +49,26 @@ export function clearStoredAuth() {
 }
 
 export const AUTH_STORAGE_KEY = STORAGE_KEY;
+
+/**
+ * Simpan alasan logout paksa agar halaman login bisa menampilkannya setelah redirect.
+ * Memakai sessionStorage: berlaku per tab dan hilang saat tab ditutup.
+ */
+export function setAuthNotice(notice: AuthNotice) {
+  try {
+    sessionStorage.setItem(NOTICE_KEY, notice);
+  } catch {
+    /* penyimpanan tidak tersedia; notifikasi dilewati */
+  }
+}
+
+/** Baca sekali lalu hapus, supaya notifikasi tidak muncul ulang saat halaman dimuat ulang. */
+export function consumeAuthNotice(): AuthNotice | null {
+  try {
+    const value = sessionStorage.getItem(NOTICE_KEY);
+    sessionStorage.removeItem(NOTICE_KEY);
+    return value === "session-expired" ? value : null;
+  } catch {
+    return null;
+  }
+}

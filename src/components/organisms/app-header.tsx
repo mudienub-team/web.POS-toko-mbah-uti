@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { LogOutIcon, UserIcon } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
 import { ROLE_LABEL } from "@/features/auth/constants";
+import { LogoutDialog } from "@/features/auth/components/logout-dialog";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,13 +19,8 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export function AppHeader() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
+  const { user } = useAuth();
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
@@ -60,13 +56,14 @@ export function AppHeader() {
               <UserIcon />
               Profil
             </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+            <DropdownMenuItem variant="destructive" onClick={() => setLogoutOpen(true)}>
               <LogOutIcon />
               Keluar
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
     </header>
   );
 }

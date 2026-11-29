@@ -15,3 +15,8 @@ export async function login(
 
   return response;
 }
+
+/** Mengakhiri sesi di server. Sesi di perangkat lain tidak terpengaruh. */
+export async function logout(): Promise<ApiResponse<Record<string, never>>> {
+  return (await api.post<ApiResponse<Record<string, never>>>("/auth/logout")).data;
+}

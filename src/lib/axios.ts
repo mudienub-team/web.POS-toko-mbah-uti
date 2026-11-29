@@ -1,8 +1,9 @@
-import axios, { isAxiosError } from "axios";
+import axios, { isAxiosError, type InternalAxiosRequestConfig } from "axios";
 import {
   AUTH_UNAUTHORIZED_EVENT,
   clearStoredAuth,
   getStoredAuth,
+  setAuthNotice,
 } from "@/features/auth/auth-storage";
 import type { ApiErrorBody } from "@/types/api";
 
@@ -27,6 +28,24 @@ const api = axios.create({
     Accept: "application/json",
   },
 });
+
+/** Endpoint yang 401-nya bukan berarti "sesi berakhir" (salah password / logout). */
+const AUTH_ENDPOINTS = ["/auth/login", "/auth/logout"];
+
+function handleUnauthorized(config?: InternalAxiosRequestConfig) {
+  const current = getStoredAuth();
+  // Sudah ditangani (mis. beberapa request paralel sama-sama 401) atau memang belum login.
+  if (!current) return;
+
+  // Abaikan 401 dari request lama yang memakai token berbeda (mis. setelah login ulang).
+  const sent = config?.headers?.Authorization;
+  if (sent && String(sent) !== `${current.tokenType} ${current.token}`) return;
+
+  setAuthNotice("session-expired");
+  clearStoredAuth();
+  // AuthProvider mereset state -> ProtectedRoute mengarahkan ke /login.
+  window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+}
 
 api.interceptors.request.use((config) => {
   const auth = getStoredAuth();
@@ -55,11 +74,12 @@ api.interceptors.response.use(
 
     const { status, data } = error.response;
 
-    // Token ditolak/kedaluwarsa: bersihkan sesi (kecuali saat memang sedang login).
-    const isLoginRequest = error.config?.url?.includes("/auth/login");
-    if (status === 401 && !isLoginRequest) {
-      clearStoredAuth();
-      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    // Token ditolak / sesi tidak valid / idle terlalu lama: bersihkan sesi lokal lalu redirect.
+    const isAuthEndpoint = AUTH_ENDPOINTS.some((path) =>
+      error.config?.url?.includes(path),
+    );
+    if (status === 401 && !isAuthEndpoint) {
+      handleUnauthorized(error.config);
     }
 
     return Promise.reject(
