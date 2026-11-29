@@ -1,5 +1,8 @@
 export type Role = "admin" | "owner" | "kasir";
 
+/** Alasan pengguna dikeluarkan secara paksa; ditampilkan sebagai notifikasi di halaman login. */
+export type AuthNotice = "session-expired";
+
 export interface AuthUser {
   userId: string;
   username: string;

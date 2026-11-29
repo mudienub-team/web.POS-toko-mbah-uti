@@ -7,6 +7,7 @@ import {
   AUTH_UNAUTHORIZED_EVENT,
   clearStoredAuth,
   getStoredAuth,
+  setAuthNotice,
   setStoredAuth,
 } from "./auth-storage";
 import { resolveExpiresAt } from "./expires-in";
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const delay = Math.min(Math.max(expiresAt - Date.now(), 0), MAX_TIMEOUT_MS);
     const id = window.setTimeout(() => {
+      setAuthNotice("session-expired");
       clearStoredAuth();
       setAuth(null);
     }, delay);
