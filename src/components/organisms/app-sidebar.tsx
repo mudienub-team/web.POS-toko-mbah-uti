@@ -9,6 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { ROLE_HOME, ROLE_PREFIX } from "@/features/auth/constants";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import {
   Sidebar,
   SidebarContent,
@@ -28,15 +30,15 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-const mainNav: NavItem[] = [
-  { title: "Dashboard", to: "/", icon: LayoutDashboardIcon },
-  { title: "Kasir", to: "/kasir", icon: ShoppingCartIcon },
+const mainNav = (prefix: string, dashboardPath: string): NavItem[] => [
+  { title: "Dashboard", to: dashboardPath, icon: LayoutDashboardIcon },
+  { title: "Kasir", to: `${prefix}/kasir`, icon: ShoppingCartIcon },
 ];
 
-const manageNav: NavItem[] = [
-  { title: "Produk", to: "/produk", icon: PackageIcon },
-  { title: "Stok", to: "/stok", icon: BoxIcon },
-  { title: "Laporan", to: "/laporan", icon: BarChart3Icon },
+const manageNav = (prefix: string): NavItem[] => [
+  { title: "Produk", to: `${prefix}/produk`, icon: PackageIcon },
+  { title: "Stok", to: `${prefix}/stok`, icon: BoxIcon },
+  { title: "Laporan", to: `${prefix}/laporan`, icon: BarChart3Icon },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
@@ -49,7 +51,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
         <SidebarMenu>
           {items.map((item) => {
             const isActive =
-              item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+              pathname === item.to || pathname.startsWith(`${item.to}/`);
 
             return (
               <SidebarMenuItem key={item.to}>
@@ -71,12 +73,16 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
 }
 
 export function AppSidebar() {
+  const { user } = useAuth();
+  const home = user ? ROLE_HOME[user.role] : "/";
+  const prefix = user ? ROLE_PREFIX[user.role] : "";
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<NavLink to="/" />}>
+            <SidebarMenuButton size="lg" render={<NavLink to={home} />}>
               <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
                 <StoreIcon />
               </div>
@@ -92,8 +98,8 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavGroup label="Menu Utama" items={mainNav} />
-        <NavGroup label="Pengelolaan" items={manageNav} />
+        <NavGroup label="Menu Utama" items={mainNav(prefix, home)} />
+        <NavGroup label="Pengelolaan" items={manageNav(prefix)} />
       </SidebarContent>
 
       <SidebarRail />
