@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { ROLE_HOME } from "@/features/auth/constants";
+import { ROLE_HOME, ROLE_PREFIX } from "@/features/auth/constants";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import {
   Sidebar,
@@ -30,15 +30,15 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-const mainNav = (dashboardPath: string): NavItem[] => [
+const mainNav = (prefix: string, dashboardPath: string): NavItem[] => [
   { title: "Dashboard", to: dashboardPath, icon: LayoutDashboardIcon },
-  { title: "Kasir", to: "/kasir", icon: ShoppingCartIcon },
+  { title: "Kasir", to: `${prefix}/kasir`, icon: ShoppingCartIcon },
 ];
 
-const manageNav: NavItem[] = [
-  { title: "Produk", to: "/produk", icon: PackageIcon },
-  { title: "Stok", to: "/stok", icon: BoxIcon },
-  { title: "Laporan", to: "/laporan", icon: BarChart3Icon },
+const manageNav = (prefix: string): NavItem[] => [
+  { title: "Produk", to: `${prefix}/produk`, icon: PackageIcon },
+  { title: "Stok", to: `${prefix}/stok`, icon: BoxIcon },
+  { title: "Laporan", to: `${prefix}/laporan`, icon: BarChart3Icon },
 ];
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
@@ -75,6 +75,7 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
 export function AppSidebar() {
   const { user } = useAuth();
   const home = user ? ROLE_HOME[user.role] : "/";
+  const prefix = user ? ROLE_PREFIX[user.role] : "";
 
   return (
     <Sidebar collapsible="icon">
@@ -97,8 +98,8 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavGroup label="Menu Utama" items={mainNav(home)} />
-        <NavGroup label="Pengelolaan" items={manageNav} />
+        <NavGroup label="Menu Utama" items={mainNav(prefix, home)} />
+        <NavGroup label="Pengelolaan" items={manageNav(prefix)} />
       </SidebarContent>
 
       <SidebarRail />
