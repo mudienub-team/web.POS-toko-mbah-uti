@@ -1,4 +1,9 @@
 import axios, { isAxiosError } from "axios";
+import {
+  AUTH_UNAUTHORIZED_EVENT,
+  clearStoredAuth,
+  getStoredAuth,
+} from "@/features/auth/auth-storage";
 import type { ApiErrorBody } from "@/types/api";
 
 /** Uniform error for all requests, so the UI only needs to handle a single type. */
@@ -23,6 +28,14 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  const auth = getStoredAuth();
+  if (auth) {
+    config.headers.Authorization = `${auth.tokenType} ${auth.token}`;
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
@@ -41,6 +54,14 @@ api.interceptors.response.use(
     }
 
     const { status, data } = error.response;
+
+    // Token ditolak/kedaluwarsa: bersihkan sesi (kecuali saat memang sedang login).
+    const isLoginRequest = error.config?.url?.includes("/auth/login");
+    if (status === 401 && !isLoginRequest) {
+      clearStoredAuth();
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    }
+
     return Promise.reject(
       new ApiError(
         data?.message ?? `Terjadi kesalahan (${status}).`,

@@ -1,6 +1,9 @@
 import { LogOutIcon, UserIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/molecules/theme-toggle";
+import { ROLE_LABEL } from "@/features/auth/constants";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,6 +18,14 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export function AppHeader() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
       <SidebarTrigger />
@@ -33,14 +44,23 @@ export function AppHeader() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Akun Saya</DropdownMenuLabel>
+              <DropdownMenuLabel className="flex flex-col gap-0.5">
+                <span className="truncate text-sm font-medium text-foreground">
+                  {user?.identityData ?? "Akun Saya"}
+                </span>
+                {user && (
+                  <span className="truncate text-xs font-normal text-muted-foreground">
+                    @{user.username} · {ROLE_LABEL[user.role]}
+                  </span>
+                )}
+              </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <UserIcon />
               Profil
             </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive">
+            <DropdownMenuItem variant="destructive" onClick={handleLogout}>
               <LogOutIcon />
               Keluar
             </DropdownMenuItem>
