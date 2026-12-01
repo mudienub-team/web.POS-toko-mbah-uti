@@ -53,3 +53,17 @@ export interface UpdateUserData {
   /** Fields the server actually changed; empty when nothing changed. */
   changedFields: ("username" | "identityData" | "role")[];
 }
+
+export type ToggleableStatus = "active" | "inactive";
+
+export interface UpdateUserStatusRequest {
+  status: ToggleableStatus;
+}
+
+export interface UpdateUserStatusData {
+  user: ManagedUser;
+  /** False when the account already had the requested status. */
+  changed: boolean;
+  /** Number of active sessions that were ended (always 0 when activating). */
+  revokedSessions: number;
+}

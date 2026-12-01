@@ -17,3 +17,22 @@ export function getRoleLockReason(
   }
   return null;
 }
+
+/**
+ * Returns why the actor cannot change the status of the target account, or
+ * null when allowed. Backend rules: no one can change their own status, and
+ * only an owner can change an owner account.
+ */
+export function getStatusLockReason(
+  actor: AuthUser | null,
+  target: ManagedUser,
+): string | null {
+  if (!actor) return "Anda belum masuk.";
+  if (actor.userId === target.userId) {
+    return "Anda tidak dapat mengubah status akun sendiri.";
+  }
+  if (target.role === "owner" && actor.role !== "owner") {
+    return "Hanya Owner yang dapat mengubah status akun Owner.";
+  }
+  return null;
+}
