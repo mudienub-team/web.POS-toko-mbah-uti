@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -144,17 +144,19 @@ export function EditUserDialog({
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-2">
             <Label htmlFor="edit-user-name">Nama</Label>
-            <Input
-              id="edit-user-name"
-              autoFocus
-              autoComplete="off"
-              placeholder="Masukkan nama lengkap"
-              maxLength={NAME_MAX_LENGTH}
-              value={values.identityData}
-              onChange={(e) => setField("identityData", e.target.value)}
-              aria-invalid={!!errors.identityData}
-              disabled={isPending}
-            />
+            <InputGroup>
+              <InputGroupInput
+                id="edit-user-name"
+                autoFocus
+                autoComplete="off"
+                placeholder="Masukkan nama lengkap"
+                maxLength={NAME_MAX_LENGTH}
+                value={values.identityData}
+                onChange={(e) => setField("identityData", e.target.value)}
+                aria-invalid={!!errors.identityData}
+                disabled={isPending}
+              />
+            </InputGroup>
             {errors.identityData && (
               <p className="text-xs text-destructive">{errors.identityData}</p>
             )}
@@ -162,16 +164,18 @@ export function EditUserDialog({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="edit-user-username">Username</Label>
-            <Input
-              id="edit-user-username"
-              autoComplete="off"
-              placeholder="Masukkan username"
-              maxLength={USERNAME_MAX_LENGTH}
-              value={values.username}
-              onChange={(e) => setField("username", e.target.value)}
-              aria-invalid={!!errors.username}
-              disabled={isPending}
-            />
+            <InputGroup>
+              <InputGroupInput
+                id="edit-user-username"
+                autoComplete="off"
+                placeholder="Masukkan username"
+                maxLength={USERNAME_MAX_LENGTH}
+                value={values.username}
+                onChange={(e) => setField("username", e.target.value)}
+                aria-invalid={!!errors.username}
+                disabled={isPending}
+              />
+            </InputGroup>
             {errors.username && (
               <p className="text-xs text-destructive">{errors.username}</p>
             )}

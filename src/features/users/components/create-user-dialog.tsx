@@ -11,7 +11,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -129,17 +134,19 @@ export function CreateUserDialog({
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-2">
             <Label htmlFor="user-name">Nama</Label>
-            <Input
-              id="user-name"
-              autoFocus
-              autoComplete="off"
-              placeholder="Masukkan nama lengkap"
-              maxLength={NAME_MAX_LENGTH}
-              value={values.identityData}
-              onChange={(e) => setField("identityData", e.target.value)}
-              aria-invalid={!!errors.identityData}
-              disabled={isPending}
-            />
+            <InputGroup>
+              <InputGroupInput
+                id="user-name"
+                autoFocus
+                autoComplete="off"
+                placeholder="Masukkan nama lengkap"
+                maxLength={NAME_MAX_LENGTH}
+                value={values.identityData}
+                onChange={(e) => setField("identityData", e.target.value)}
+                aria-invalid={!!errors.identityData}
+                disabled={isPending}
+              />
+            </InputGroup>
             {errors.identityData && (
               <p className="text-xs text-destructive">{errors.identityData}</p>
             )}
@@ -147,16 +154,18 @@ export function CreateUserDialog({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="user-username">Username</Label>
-            <Input
-              id="user-username"
-              autoComplete="off"
-              placeholder="Masukkan username"
-              maxLength={USERNAME_MAX_LENGTH}
-              value={values.username}
-              onChange={(e) => setField("username", e.target.value)}
-              aria-invalid={!!errors.username}
-              disabled={isPending}
-            />
+            <InputGroup>
+              <InputGroupInput
+                id="user-username"
+                autoComplete="off"
+                placeholder="Masukkan username"
+                maxLength={USERNAME_MAX_LENGTH}
+                value={values.username}
+                onChange={(e) => setField("username", e.target.value)}
+                aria-invalid={!!errors.username}
+                disabled={isPending}
+              />
+            </InputGroup>
             {errors.username && (
               <p className="text-xs text-destructive">{errors.username}</p>
             )}
@@ -164,31 +173,29 @@ export function CreateUserDialog({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="user-password">Password</Label>
-            <div className="relative">
-              <Input
+            <InputGroup>
+              <InputGroupInput
                 id="user-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 placeholder="Minimal 8 karakter"
-                className="pr-10"
                 value={values.password}
                 onChange={(e) => setField("password", e.target.value)}
                 aria-invalid={!!errors.password}
                 disabled={isPending}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                className="absolute top-1/2 right-1.5 -translate-y-1/2"
-                aria-label={
-                  showPassword ? "Sembunyikan password" : "Tampilkan password"
-                }
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-              </Button>
-            </div>
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label={
+                    showPassword ? "Sembunyikan password" : "Tampilkan password"
+                  }
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
             {errors.password && (
               <p className="text-xs text-destructive">{errors.password}</p>
             )}

@@ -2,7 +2,12 @@ import { useState, type FormEvent } from "react";
 import { EyeIcon, EyeOffIcon, LogInIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { getSessionConflict, type SessionConflict } from "../session-conflict";
@@ -55,17 +60,19 @@ export function LoginForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="username">Username</Label>
-        <Input
-          id="username"
-          name="username"
-          autoComplete="username"
-          autoFocus
-          placeholder="Masukkan username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          aria-invalid={!!errors.username}
-          disabled={isPending}
-        />
+        <InputGroup>
+          <InputGroupInput
+            id="username"
+            name="username"
+            autoComplete="username"
+            autoFocus
+            placeholder="Masukkan username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            aria-invalid={!!errors.username}
+            disabled={isPending}
+          />
+        </InputGroup>
         {errors.username && (
           <p className="text-xs text-destructive">{errors.username}</p>
         )}
@@ -73,30 +80,30 @@ export function LoginForm() {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Password</Label>
-        <div className="relative">
-          <Input
+        <InputGroup>
+          <InputGroupInput
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             placeholder="Masukkan password"
-            className="pr-10"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={!!errors.password}
             disabled={isPending}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className="absolute top-1/2 right-1.5 -translate-y-1/2"
-            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-            onClick={() => setShowPassword((v) => !v)}
-          >
-            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-          </Button>
-        </div>
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={
+                showPassword ? "Sembunyikan password" : "Tampilkan password"
+              }
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
         {errors.password && (
           <p className="text-xs text-destructive">{errors.password}</p>
         )}
