@@ -9,6 +9,8 @@ const AdminDashboardPage = lazy(
   () => import("@/pages/dashboard/admin-dashboard-page"),
 );
 
+const UsersPage = lazy(() => import("@/pages/users/users-page"));
+
 /**
  * Seluruh route role admin (prefix `/adm`). Modul ini di-load lazy dari
  * app-router, jadi hanya diunduh setelah guard role lolos. Path di bawah relatif
@@ -19,7 +21,8 @@ export default function AdminRoutes() {
     <Routes>
       <Route index element={<Navigate to={ROLE_HOME.admin} replace />} />
       <Route path="dashboard" element={<AdminDashboardPage />} />
-      {renderPlaceholderRoutes("admin")}
+      <Route path="users" element={<UsersPage />} />
+      {renderPlaceholderRoutes("admin", ["users"])}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
