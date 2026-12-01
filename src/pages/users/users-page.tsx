@@ -14,16 +14,18 @@ import {
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CreateUserDialog } from "@/features/users/components/create-user-dialog";
 import { EditUserDialog } from "@/features/users/components/edit-user-dialog";
+import { ToggleStatusDialog } from "@/features/users/components/toggle-status-dialog";
 import { UserTable } from "@/features/users/components/user-table";
 import { USERS_PAGE_SIZE } from "@/features/users/constants";
 import { useUsers } from "@/features/users/hooks/use-users";
-import { canEditUser } from "@/features/users/permissions";
+import { canEditUser, getStatusLockReason } from "@/features/users/permissions";
 import type { ManagedUser } from "@/features/users/types";
 
 export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null);
+  const [statusTarget, setStatusTarget] = useState<ManagedUser | null>(null);
   const { user: currentUser } = useAuth();
   const { data, isPending, isError, error, refetch } = useUsers({
     page,
@@ -72,6 +74,10 @@ export default function UsersPage() {
             startNumber={startNumber}
             canEdit={(target) => canEditUser(currentUser, target)}
             onEdit={setEditingUser}
+            getStatusLockReason={(target) =>
+              getStatusLockReason(currentUser, target)
+            }
+            onToggleStatus={setStatusTarget}
           />
 
           {pagination && pagination.total > 0 && (
@@ -125,6 +131,14 @@ export default function UsersPage() {
           actor={currentUser}
           onOpenChange={(open) => !open && setEditingUser(null)}
           knownUsernames={knownUsernames}
+        />
+      )}
+
+      {statusTarget && (
+        <ToggleStatusDialog
+          key={statusTarget.userId}
+          user={statusTarget}
+          onOpenChange={(open) => !open && setStatusTarget(null)}
         />
       )}
 

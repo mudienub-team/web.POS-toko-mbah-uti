@@ -1,6 +1,18 @@
-import { PencilIcon } from "lucide-react";
+import {
+  MoreHorizontalIcon,
+  PencilIcon,
+  UserCheckIcon,
+  UserXIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -23,6 +35,9 @@ type UserTableProps = {
   /** Whether the logged-in user may edit the given account. */
   canEdit: (user: ManagedUser) => boolean;
   onEdit: (user: ManagedUser) => void;
+  /** Returns why the status of the account cannot be changed, or null when allowed. */
+  getStatusLockReason: (user: ManagedUser) => string | null;
+  onToggleStatus: (user: ManagedUser) => void;
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -30,14 +45,77 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
         isActive
           ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
           : "bg-muted text-muted-foreground",
       )}
     >
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 rounded-full",
+          isActive ? "bg-emerald-500" : "bg-muted-foreground/60",
+        )}
+      />
       {ACCOUNT_STATUS_LABEL[status] ?? status}
     </span>
+  );
+}
+
+type RowActionsMenuProps = {
+  user: ManagedUser;
+  canEdit: boolean;
+  /** Why the status cannot be changed, or null when allowed. */
+  statusLockReason: string | null;
+  onEdit: () => void;
+  onToggleStatus: () => void;
+};
+
+/** Compact "more" (meatball) menu holding every row action. */
+function RowActionsMenu({
+  user,
+  canEdit,
+  statusLockReason,
+  onEdit,
+  onToggleStatus,
+}: RowActionsMenuProps) {
+  const isActive = user.accountStatus === "active";
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Aksi untuk ${user.username}`}
+          />
+        }
+      >
+        <MoreHorizontalIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuItem
+          disabled={!canEdit}
+          title={canEdit ? undefined : "Hanya Owner yang dapat mengedit akun Owner"}
+          onClick={onEdit}
+        >
+          <PencilIcon />
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant={isActive ? "destructive" : "default"}
+          disabled={!!statusLockReason}
+          title={statusLockReason ?? undefined}
+          onClick={onToggleStatus}
+        >
+          {isActive ? <UserXIcon /> : <UserCheckIcon />}
+          {isActive ? "Nonaktifkan" : "Aktifkan"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -47,6 +125,8 @@ export function UserTable({
   startNumber,
   canEdit,
   onEdit,
+  getStatusLockReason,
+  onToggleStatus,
 }: UserTableProps) {
   return (
     <div className="rounded-lg border">
@@ -97,20 +177,13 @@ export function UserTable({
                   <StatusBadge status={user.accountStatus} />
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Edit ${user.username}`}
-                    title={
-                      canEdit(user)
-                        ? "Edit pengguna"
-                        : "Hanya Owner yang dapat mengedit akun Owner"
-                    }
-                    disabled={!canEdit(user)}
-                    onClick={() => onEdit(user)}
-                  >
-                    <PencilIcon />
-                  </Button>
+                  <RowActionsMenu
+                    user={user}
+                    canEdit={canEdit(user)}
+                    statusLockReason={getStatusLockReason(user)}
+                    onEdit={() => onEdit(user)}
+                    onToggleStatus={() => onToggleStatus(user)}
+                  />
                 </TableCell>
               </TableRow>
             ))}
