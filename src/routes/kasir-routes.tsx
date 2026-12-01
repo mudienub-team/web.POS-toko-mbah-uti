@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { ROLE_HOME } from "@/features/auth/constants";
 import NotFoundPage from "@/pages/not-found/not-found-page";
+import { renderPlaceholderRoutes } from "./placeholder-routes";
 
 const KasirDashboardPage = lazy(
   () => import("@/pages/dashboard/kasir-dashboard-page"),
@@ -18,6 +19,7 @@ export default function KasirRoutes() {
     <Routes>
       <Route index element={<Navigate to={ROLE_HOME.kasir} replace />} />
       <Route path="dashboard" element={<KasirDashboardPage />} />
+      {renderPlaceholderRoutes("kasir")}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

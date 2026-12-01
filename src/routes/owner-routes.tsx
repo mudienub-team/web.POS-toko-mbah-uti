@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { ROLE_HOME } from "@/features/auth/constants";
 import NotFoundPage from "@/pages/not-found/not-found-page";
+import { renderPlaceholderRoutes } from "./placeholder-routes";
 
 const OwnerDashboardPage = lazy(
   () => import("@/pages/dashboard/owner-dashboard-page"),
@@ -18,6 +19,7 @@ export default function OwnerRoutes() {
     <Routes>
       <Route index element={<Navigate to={ROLE_HOME.owner} replace />} />
       <Route path="dashboard" element={<OwnerDashboardPage />} />
+      {renderPlaceholderRoutes("owner")}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

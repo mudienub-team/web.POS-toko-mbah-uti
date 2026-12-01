@@ -1,19 +1,16 @@
-import { NavLink, useLocation } from "react-router-dom";
-import {
-  BarChart3Icon,
-  BoxIcon,
-  LayoutDashboardIcon,
-  PackageIcon,
-  ShoppingCartIcon,
-  StoreIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { NavLink } from "react-router-dom";
+import { StoreIcon } from "lucide-react";
 
-import { ROLE_HOME, ROLE_PREFIX } from "@/features/auth/constants";
+import { ROLE_HOME } from "@/features/auth/constants";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import {
+  useNavigation,
+  type ResolvedNavSection,
+} from "@/features/navigation/use-navigation";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -22,50 +19,28 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { SidebarAccount } from "./sidebar-account";
 
-type NavItem = {
-  title: string;
-  to: string;
-  icon: LucideIcon;
-};
-
-const mainNav = (prefix: string, dashboardPath: string): NavItem[] => [
-  { title: "Dashboard", to: dashboardPath, icon: LayoutDashboardIcon },
-  { title: "Kasir", to: `${prefix}/kasir`, icon: ShoppingCartIcon },
-];
-
-const manageNav = (prefix: string): NavItem[] => [
-  { title: "Produk", to: `${prefix}/produk`, icon: PackageIcon },
-  { title: "Stok", to: `${prefix}/stok`, icon: BoxIcon },
-  { title: "Laporan", to: `${prefix}/laporan`, icon: BarChart3Icon },
-];
-
-function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
-  const { pathname } = useLocation();
-
+function NavGroup({ section }: { section: ResolvedNavSection }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
-          {items.map((item) => {
-            const isActive =
-              pathname === item.to || pathname.startsWith(`${item.to}/`);
-
-            return (
-              <SidebarMenuItem key={item.to}>
-                <SidebarMenuButton
-                  isActive={isActive}
-                  tooltip={item.title}
-                  render={<NavLink to={item.to} />}
-                >
-                  <item.icon />
-                  <span>{item.title}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          })}
+          {section.items.map((item) => (
+            <SidebarMenuItem key={item.to}>
+              <SidebarMenuButton
+                isActive={item.isActive}
+                tooltip={item.title}
+                render={<NavLink to={item.to} />}
+              >
+                <item.icon />
+                <span>{item.title}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
@@ -74,8 +49,8 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
 
 export function AppSidebar() {
   const { user } = useAuth();
+  const { sections } = useNavigation();
   const home = user ? ROLE_HOME[user.role] : "/";
-  const prefix = user ? ROLE_PREFIX[user.role] : "";
 
   return (
     <Sidebar collapsible="icon">
@@ -98,9 +73,16 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <NavGroup label="Menu Utama" items={mainNav(prefix, home)} />
-        <NavGroup label="Pengelolaan" items={manageNav(prefix)} />
+        {/* Menu differs per role; see features/navigation/nav-config.ts */}
+        {sections.map((section) => (
+          <NavGroup key={section.label} section={section} />
+        ))}
       </SidebarContent>
+
+      <SidebarSeparator />
+      <SidebarFooter>
+        <SidebarAccount />
+      </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>
