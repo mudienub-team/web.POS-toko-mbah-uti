@@ -26,43 +26,78 @@ export const EMPTY_FORM_VALUES: CreateUserFormValues = {
   role: "",
 };
 
-/** Client-side validation. Returns an empty object when all values are valid. */
+function validateName(value: string): string | undefined {
+  const name = value.trim();
+  if (!name) return "Nama wajib diisi.";
+  if (name.length > NAME_MAX_LENGTH) {
+    return `Nama maksimal ${NAME_MAX_LENGTH} karakter.`;
+  }
+}
+
+function validateUsername(
+  value: string,
+  takenUsernames: ReadonlySet<string>,
+): string | undefined {
+  const username = value.trim();
+  if (!username) return "Username wajib diisi.";
+  if (username.length < USERNAME_MIN_LENGTH) {
+    return `Username minimal ${USERNAME_MIN_LENGTH} karakter.`;
+  }
+  if (username.length > USERNAME_MAX_LENGTH) {
+    return `Username maksimal ${USERNAME_MAX_LENGTH} karakter.`;
+  }
+  if (!USERNAME_PATTERN.test(username)) {
+    return "Username hanya boleh berisi huruf, angka, titik, garis bawah, dan strip.";
+  }
+  if (takenUsernames.has(username.toLowerCase())) {
+    return "Username sudah dipakai. Gunakan username lain.";
+  }
+}
+
+/** Removes undefined entries so an empty result means "valid". */
+function compactErrors(errors: CreateUserFormErrors): CreateUserFormErrors {
+  return Object.fromEntries(
+    Object.entries(errors).filter(([, message]) => message),
+  ) as CreateUserFormErrors;
+}
+
+/** Client-side validation for the create form. Returns an empty object when valid. */
 export function validateCreateUserForm(
   values: CreateUserFormValues,
   takenUsernames: ReadonlySet<string>,
 ): CreateUserFormErrors {
-  const errors: CreateUserFormErrors = {};
-  const name = values.identityData.trim();
-  const username = values.username.trim();
-
-  if (!name) {
-    errors.identityData = "Nama wajib diisi.";
-  } else if (name.length > NAME_MAX_LENGTH) {
-    errors.identityData = `Nama maksimal ${NAME_MAX_LENGTH} karakter.`;
+  let passwordError: string | undefined;
+  if (!values.password) passwordError = "Password wajib diisi.";
+  else if (values.password.length < PASSWORD_MIN_LENGTH) {
+    passwordError = `Password minimal ${PASSWORD_MIN_LENGTH} karakter.`;
   }
 
-  if (!username) {
-    errors.username = "Username wajib diisi.";
-  } else if (username.length < USERNAME_MIN_LENGTH) {
-    errors.username = `Username minimal ${USERNAME_MIN_LENGTH} karakter.`;
-  } else if (username.length > USERNAME_MAX_LENGTH) {
-    errors.username = `Username maksimal ${USERNAME_MAX_LENGTH} karakter.`;
-  } else if (!USERNAME_PATTERN.test(username)) {
-    errors.username =
-      "Username hanya boleh berisi huruf, angka, titik, garis bawah, dan strip.";
-  } else if (takenUsernames.has(username.toLowerCase())) {
-    errors.username = "Username sudah dipakai. Gunakan username lain.";
-  }
+  return compactErrors({
+    identityData: validateName(values.identityData),
+    username: validateUsername(values.username, takenUsernames),
+    password: passwordError,
+    role: values.role ? undefined : "Role wajib dipilih.",
+  });
+}
 
-  if (!values.password) {
-    errors.password = "Password wajib diisi.";
-  } else if (values.password.length < PASSWORD_MIN_LENGTH) {
-    errors.password = `Password minimal ${PASSWORD_MIN_LENGTH} karakter.`;
-  }
+export type EditUserFormValues = Pick<
+  CreateUserFormValues,
+  "identityData" | "username" | "role"
+>;
 
-  if (!values.role) errors.role = "Role wajib dipilih.";
-
-  return errors;
+/**
+ * Client-side validation for the edit form. `takenUsernames` must not contain
+ * the username of the user being edited, otherwise keeping it would be rejected.
+ */
+export function validateEditUserForm(
+  values: EditUserFormValues,
+  takenUsernames: ReadonlySet<string>,
+): CreateUserFormErrors {
+  return compactErrors({
+    identityData: validateName(values.identityData),
+    username: validateUsername(values.username, takenUsernames),
+    role: values.role ? undefined : "Role wajib dipilih.",
+  });
 }
 
 /** Maps a backend error (409 duplicate / 400 field errors) onto form fields. */

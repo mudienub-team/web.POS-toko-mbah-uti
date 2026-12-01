@@ -40,3 +40,16 @@ export interface CreateUserRequest {
 export interface CreateUserData {
   user: ManagedUser;
 }
+
+/** Partial update: send only the fields that changed (at least one). */
+export interface UpdateUserRequest {
+  username?: string;
+  identityData?: string;
+  role?: Role;
+}
+
+export interface UpdateUserData {
+  user: ManagedUser;
+  /** Fields the server actually changed; empty when nothing changed. */
+  changedFields: ("username" | "identityData" | "role")[];
+}

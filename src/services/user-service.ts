@@ -3,6 +3,8 @@ import type {
   CreateUserData,
   CreateUserRequest,
   UserListData,
+  UpdateUserData,
+  UpdateUserRequest,
   UserListParams,
 } from "@/features/users/types";
 import type { ApiResponse } from "@/types/api";
@@ -19,4 +21,14 @@ export async function createUser(
   payload: CreateUserRequest,
 ): Promise<ApiResponse<CreateUserData>> {
   return (await api.post<ApiResponse<CreateUserData>>("/users", payload)).data;
+}
+
+/** Updates the profile and/or role of a user. Send only the changed fields. */
+export async function updateUser(
+  userId: string,
+  payload: UpdateUserRequest,
+): Promise<ApiResponse<UpdateUserData>> {
+  return (
+    await api.patch<ApiResponse<UpdateUserData>>(`/users/${userId}`, payload)
+  ).data;
 }
