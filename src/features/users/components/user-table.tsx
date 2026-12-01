@@ -1,3 +1,6 @@
+import { PencilIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -17,6 +20,9 @@ type UserTableProps = {
   isLoading: boolean;
   /** Number of the first row on the current page, used for the "No." column. */
   startNumber: number;
+  /** Whether the logged-in user may edit the given account. */
+  canEdit: (user: ManagedUser) => boolean;
+  onEdit: (user: ManagedUser) => void;
 };
 
 function StatusBadge({ status }: { status: string }) {
@@ -35,7 +41,13 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export function UserTable({ users, isLoading, startNumber }: UserTableProps) {
+export function UserTable({
+  users,
+  isLoading,
+  startNumber,
+  canEdit,
+  onEdit,
+}: UserTableProps) {
   return (
     <div className="rounded-lg border">
       <Table>
@@ -46,13 +58,14 @@ export function UserTable({ users, isLoading, startNumber }: UserTableProps) {
             <TableHead>Username</TableHead>
             <TableHead>Role</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead className="w-16 text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading &&
             Array.from({ length: USERS_PAGE_SIZE / 2 }, (_, index) => (
               <TableRow key={`skeleton-${index}`}>
-                {Array.from({ length: 5 }, (_, cell) => (
+                {Array.from({ length: 6 }, (_, cell) => (
                   <TableCell key={cell}>
                     <Skeleton className="h-4 w-full max-w-40" />
                   </TableCell>
@@ -63,7 +76,7 @@ export function UserTable({ users, isLoading, startNumber }: UserTableProps) {
           {!isLoading && users.length === 0 && (
             <TableRow>
               <TableCell
-                colSpan={5}
+                colSpan={6}
                 className="py-10 text-center text-muted-foreground"
               >
                 Belum ada akun pengguna.
@@ -82,6 +95,22 @@ export function UserTable({ users, isLoading, startNumber }: UserTableProps) {
                 <TableCell>{ROLE_LABEL[user.role] ?? user.role}</TableCell>
                 <TableCell>
                   <StatusBadge status={user.accountStatus} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Edit ${user.username}`}
+                    title={
+                      canEdit(user)
+                        ? "Edit pengguna"
+                        : "Hanya Owner yang dapat mengedit akun Owner"
+                    }
+                    disabled={!canEdit(user)}
+                    onClick={() => onEdit(user)}
+                  >
+                    <PencilIcon />
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
