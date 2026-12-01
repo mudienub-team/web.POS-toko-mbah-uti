@@ -29,3 +29,12 @@ export interface StoredAuth {
   expiresAt: number | null;
   user: AuthUser;
 }
+
+/** Details of the session that is blocking a new login (HTTP 409 SESSION_ALREADY_ACTIVE). All timestamps are ISO 8601 UTC. */
+export interface ActiveSessionInfo {
+  sessionId: string;
+  startedAt: string;
+  lastActivityAt: string;
+  /** The lock is released at this time if the session stays idle. */
+  expiresAt: string;
+}

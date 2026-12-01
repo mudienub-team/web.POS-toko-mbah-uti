@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { getSessionConflict, type SessionConflict } from "../session-conflict";
 import { useLogin } from "../hooks/use-login";
+import { SessionConflictDialog } from "./session-conflict-dialog";
 
 type FieldErrors = { username?: string; password?: string };
 
@@ -14,7 +16,28 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [conflict, setConflict] = useState<SessionConflict | null>(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
   const { mutate, isPending, error } = useLogin();
+
+  const submitLogin = () => {
+    mutate(
+      { username: username.trim(), password },
+      {
+        onError: (loginError) => {
+          // HTTP 409: show the dedicated dialog instead of the generic inline error.
+          const sessionConflict = getSessionConflict(loginError);
+          if (sessionConflict) {
+            setConflict(sessionConflict);
+            setConflictOpen(true);
+          } else {
+            // Other failures (e.g. wrong password on retry) show the inline error instead.
+            setConflictOpen(false);
+          }
+        },
+      },
+    );
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -25,7 +48,7 @@ export function LoginForm() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    mutate({ username: username.trim(), password });
+    submitLogin();
   };
 
   return (
@@ -79,7 +102,7 @@ export function LoginForm() {
         )}
       </div>
 
-      {error && (
+      {error && !getSessionConflict(error) && (
         <p
           role="alert"
           className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
@@ -93,6 +116,13 @@ export function LoginForm() {
         {isPending ? "Memproses..." : "Masuk"}
       </Button>
 
+      <SessionConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        conflict={conflict}
+        onRetry={submitLogin}
+        isRetrying={isPending}
+      />
     </form>
   );
 }
