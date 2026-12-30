@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { BanIcon, BoxesIcon, PencilIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { BanIcon, BoxesIcon, PencilIcon, ScanBarcodeIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/molecules/page-header";
@@ -128,6 +128,11 @@ export default function ProductsPage() {
                       render={<Link to={`${product.productId}/batches`} />}>
                       <BoxesIcon />
                       Batch
+                    </Button>
+                    <Button variant="ghost" size="sm" nativeButton={false}
+                      render={<Link to={`${product.productId}/barcodes`} />}>
+                      <ScanBarcodeIcon />
+                      Barcode
                     </Button>
                     {product.status === "active" && (
                       <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive"

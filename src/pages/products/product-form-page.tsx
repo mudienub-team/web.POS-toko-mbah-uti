@@ -27,6 +27,7 @@ export default function ProductFormPage() {
       <PageHeader title={productId ? "Ubah Produk" : "Tambah Produk"} description="Semua kolom wajib diisi." />
       {isReady ? (
         <ProductForm key={productId ?? "new"} product={product.data} options={options.data}
+          onRegisterBarcode={(id) => navigate(`/adm/products/${id}/barcodes`)}
           onDone={() => navigate("..", { relative: "path" })}
           onCreatedWithBatches={(id) => navigate(`../${id}/batches`, { relative: "path" })} />
       ) : error ? (
