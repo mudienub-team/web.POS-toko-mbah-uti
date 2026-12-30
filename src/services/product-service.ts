@@ -31,7 +31,7 @@ export async function getProductOptions() {
 }
 
 export const createProduct = (payload: ProductInfo & { variants: VariantPayload[] }) =>
-  api.post("/products", payload);
+  api.post<ApiResponse<{ product: Product }>>("/products", payload);
 export const updateProduct = (id: string, payload: ProductInfo) => api.patch(`/products/${id}`, payload);
 export const addVariant = (id: string, payload: VariantPayload) => api.post(`/products/${id}/variants`, payload);
 export const deactivateProduct = (id: string) =>
