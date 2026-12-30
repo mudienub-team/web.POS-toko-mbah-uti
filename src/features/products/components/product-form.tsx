@@ -6,7 +6,10 @@ import { toast } from "sonner";
 import { BrandSelect, CategorySelect } from "@/features/master-data/components/master-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { setBatchTracking } from "@/services/batch-service";
 import {
   addVariant, createProduct, requestPriceChange, updateProduct, updateVariant,
 } from "@/services/product-service";
@@ -21,6 +24,8 @@ type ProductFormProps = {
   product?: Product;
   options: { suppliers: Option[] };
   onDone: () => void;
+  /** Called instead of onDone when a new batch-tracked product is ready for its batches. */
+  onCreatedWithBatches: (productId: string) => void;
 };
 
 const VARIANT_INPUTS = [
@@ -32,12 +37,14 @@ const VARIANT_INPUTS = [
   { field: "minimumStock", label: "Stok minimum", numeric: true },
 ] as const;
 
-export function ProductForm({ product, options, onDone }: ProductFormProps) {
+export function ProductForm({ product, options, onDone, onCreatedWithBatches }: ProductFormProps) {
   const [initial] = useState(() => toFormValues(product));
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FormErrors>({});
   const [reason, setReason] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [isBatchTracked, setIsBatchTracked] = useState(false);
+  const createdBatchProductId = useRef<string | null>(null);
   // Steps already accepted by the server, so a retry never creates duplicates.
   const completedSteps = useRef(new Set<string>());
   const queryClient = useQueryClient();
@@ -82,7 +89,17 @@ export function ProductForm({ product, options, onDone }: ProductFormProps) {
       brandId: values.brandId,
     };
     if (!product) {
-      await createProduct({ ...info, variants: values.variants.map(toPayload) });
+      const response = await createProduct({ ...info, variants: values.variants.map(toPayload) });
+      if (isBatchTracked) {
+        // The product already exists here, so a failure must not lead to a second create.
+        try {
+          const { productId } = response.data.data.product;
+          await setBatchTracking(productId, true);
+          createdBatchProductId.current = productId;
+        } catch {
+          toast.warning("Produk tersimpan, tetapi pengelolaan batch belum aktif. Aktifkan lewat tombol Batch di daftar produk.");
+        }
+      }
       return;
     }
 
@@ -129,7 +146,8 @@ export function ProductForm({ product, options, onDone }: ProductFormProps) {
           ? "Produk disimpan. Perubahan harga jual menunggu persetujuan Owner."
           : "Produk berhasil disimpan.",
       );
-      onDone();
+      if (createdBatchProductId.current) onCreatedWithBatches(createdBatchProductId.current);
+      else onDone();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Gagal menyimpan produk.";
       toast.error(product ? `${message} Sebagian perubahan mungkin sudah tersimpan.` : message);
@@ -151,6 +169,13 @@ export function ProductForm({ product, options, onDone }: ProductFormProps) {
               onChange={(v) => setInfo("categoryId", v)} />
             <BrandSelect id="brandId" value={values.brandId} error={errors.brandId}
               onChange={(v) => setInfo("brandId", v)} />
+            {!product && (
+              <div className="flex items-center gap-3 md:col-span-3">
+                <Switch id="isBatchTracked" checked={isBatchTracked} disabled={isSaving}
+                  onCheckedChange={setIsBatchTracked} />
+                <Label htmlFor="isBatchTracked">Kelola stok per batch / lot (dengan tanggal kedaluwarsa)</Label>
+              </div>
+            )}
           </CardContent>
         </Card>
 

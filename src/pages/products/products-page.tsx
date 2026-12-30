@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { BanIcon, PencilIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { BanIcon, BoxesIcon, PencilIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/molecules/page-header";
@@ -103,7 +103,12 @@ export default function ProductsPage() {
             ) : (
               data!.products.map((product) => (
                 <TableRow key={product.productId}>
-                  <TableCell className="font-medium">{product.productName}</TableCell>
+                  <TableCell className="font-medium">
+                    {product.productName}
+                    {product.isBatchTracked && (
+                      <span className="ml-2 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">Per batch</span>
+                    )}
+                  </TableCell>
                   <TableCell>{product.category.categoryName}</TableCell>
                   <TableCell>{product.brand.brandName}</TableCell>
                   <TableCell>
@@ -118,6 +123,11 @@ export default function ProductsPage() {
                     <Button variant="ghost" size="sm" nativeButton={false} render={<Link to={String(product.productId)} />}>
                       <PencilIcon />
                       Ubah
+                    </Button>
+                    <Button variant="ghost" size="sm" nativeButton={false}
+                      render={<Link to={`${product.productId}/batches`} />}>
+                      <BoxesIcon />
+                      Batch
                     </Button>
                     {product.status === "active" && (
                       <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive"

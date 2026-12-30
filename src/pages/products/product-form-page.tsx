@@ -27,7 +27,8 @@ export default function ProductFormPage() {
       <PageHeader title={productId ? "Ubah Produk" : "Tambah Produk"} description="Semua kolom wajib diisi." />
       {isReady ? (
         <ProductForm key={productId ?? "new"} product={product.data} options={options.data}
-          onDone={() => navigate("..", { relative: "path" })} />
+          onDone={() => navigate("..", { relative: "path" })}
+          onCreatedWithBatches={(id) => navigate(`../${id}/batches`, { relative: "path" })} />
       ) : error ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center">
           <p className="text-sm text-destructive">{error.message}</p>
