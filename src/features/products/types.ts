@@ -36,6 +36,7 @@ export interface ProductListParams {
   search?: string;
   categoryId?: string;
   brandId?: string;
+  status?: "active" | "inactive";
 }
 
 export interface ProductInfo { productName: string; categoryId: string; brandId: string }

@@ -34,6 +34,8 @@ export const createProduct = (payload: ProductInfo & { variants: VariantPayload[
   api.post("/products", payload);
 export const updateProduct = (id: string, payload: ProductInfo) => api.patch(`/products/${id}`, payload);
 export const addVariant = (id: string, payload: VariantPayload) => api.post(`/products/${id}/variants`, payload);
+export const deactivateProduct = (id: string) =>
+  api.patch(`/products/${id}/status`, { status: "inactive" });
 // Selling price is not accepted here: it goes through a price change request.
 export const updateVariant = (id: string, variantId: string, payload: Omit<VariantPayload, "sellingPrice">) =>
   api.patch(`/products/${id}/variants/${variantId}`, payload);
