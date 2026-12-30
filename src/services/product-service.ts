@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import type { Pagination } from "@/features/users/types";
 import type {
   Product, ProductInfo, ProductListData, ProductListParams, Supplier, VariantPayload,
 } from "@/features/products/types";
@@ -12,8 +13,18 @@ export const getProduct = async (id: string) =>
   (await get<{ product: Product }>(`/products/${id}`)).product;
 
 export async function getProductOptions() {
-  const params = { limit: 100 };
-  const { suppliers } = await get<{ suppliers: Supplier[] }>("/suppliers", { ...params, status: "active" });
+  // Fetch every page, so a newly added supplier is never left out of the dropdown.
+  const suppliers: Supplier[] = [];
+  let page = 1;
+  let totalPages: number;
+  do {
+    const data = await get<{ suppliers: Supplier[]; pagination: Pagination }>(
+      "/suppliers", { page, limit: 100, status: "active" },
+    );
+    suppliers.push(...data.suppliers);
+    totalPages = data.pagination?.totalPages ?? 1;
+  } while (++page <= totalPages);
+
   return {
     suppliers: suppliers.map((s) => ({ value: String(s.supplierId), label: s.supplierName })),
   };

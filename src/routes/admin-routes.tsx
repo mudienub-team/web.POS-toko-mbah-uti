@@ -15,6 +15,11 @@ const ProductFormPage = lazy(
   () => import("@/pages/products/product-form-page"),
 );
 
+const SuppliersPage = lazy(() => import("@/pages/suppliers/suppliers-page"));
+const SupplierFormPage = lazy(
+  () => import("@/pages/suppliers/supplier-form-page"),
+);
+
 const MasterDataPage = lazy(
   () => import("@/pages/master-data/master-data-page"),
 );
@@ -35,7 +40,10 @@ export default function AdminRoutes() {
       <Route path="products/:productId" element={<ProductFormPage />} />
       <Route path="categories" element={<MasterDataPage key="category" kind="category" />} />
       <Route path="brands" element={<MasterDataPage key="brand" kind="brand" />} />
-      {renderPlaceholderRoutes("admin", ["users", "products", "categories", "brands"])}
+      <Route path="suppliers" element={<SuppliersPage />} />
+      <Route path="suppliers/new" element={<SupplierFormPage />} />
+      <Route path="suppliers/:supplierId" element={<SupplierFormPage />} />
+      {renderPlaceholderRoutes("admin", ["users", "products", "categories", "brands", "suppliers"])}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
