@@ -15,6 +15,10 @@ const ProductFormPage = lazy(
   () => import("@/pages/products/product-form-page"),
 );
 
+const MasterDataPage = lazy(
+  () => import("@/pages/master-data/master-data-page"),
+);
+
 /**
  * Seluruh route role admin (prefix `/adm`). Modul ini di-load lazy dari
  * app-router, jadi hanya diunduh setelah guard role lolos. Path di bawah relatif
@@ -29,7 +33,9 @@ export default function AdminRoutes() {
       <Route path="products" element={<ProductsPage />} />
       <Route path="products/new" element={<ProductFormPage />} />
       <Route path="products/:productId" element={<ProductFormPage />} />
-      {renderPlaceholderRoutes("admin", ["users", "products"])}
+      <Route path="categories" element={<MasterDataPage key="category" kind="category" />} />
+      <Route path="brands" element={<MasterDataPage key="brand" kind="brand" />} />
+      {renderPlaceholderRoutes("admin", ["users", "products", "categories", "brands"])}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

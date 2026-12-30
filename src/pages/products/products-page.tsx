@@ -7,9 +7,9 @@ import { PageHeader } from "@/components/molecules/page-header";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { OptionSelect } from "@/features/products/components/form-fields";
+import { BrandSelect, CategorySelect } from "@/features/master-data/components/master-select";
 import { formatRupiah } from "@/lib/format";
-import { getProductOptions, getProducts } from "@/services/product-service";
+import { getProducts } from "@/services/product-service";
 
 const PAGE_SIZE = 10;
 const ALL = "all";
@@ -39,7 +39,6 @@ export default function ProductsPage() {
     queryFn: () => getProducts(params),
     placeholderData: keepPreviousData,
   });
-  const options = useQuery({ queryKey: ["product-options"], queryFn: getProductOptions }).data;
   const totalPages = data?.pagination?.totalPages ?? 1;
 
   const message = error?.message ?? (isPending ? "Memuat produk..." : !data?.products.length ? "Tidak ada produk yang cocok." : null);
@@ -63,11 +62,9 @@ export default function ProductsPage() {
           <InputGroupInput aria-label="Cari produk" placeholder="Cari nama produk" value={keyword}
             onChange={(e) => setKeyword(e.target.value)} />
         </InputGroup>
-        <OptionSelect placeholder="Kategori" value={filters.categoryId}
-          options={[{ value: ALL, label: "Semua kategori" }, ...(options?.categories ?? [])]}
+        <CategorySelect includeAll value={filters.categoryId}
           onChange={(categoryId) => setFilters((c) => ({ ...c, categoryId, page: 1 }))} />
-        <OptionSelect placeholder="Merek" value={filters.brandId}
-          options={[{ value: ALL, label: "Semua merek" }, ...(options?.brands ?? [])]}
+        <BrandSelect includeAll value={filters.brandId}
           onChange={(brandId) => setFilters((c) => ({ ...c, brandId, page: 1 }))} />
       </div>
 

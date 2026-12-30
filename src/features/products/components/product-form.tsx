@@ -3,6 +3,7 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { BrandSelect, CategorySelect } from "@/features/master-data/components/master-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -18,7 +19,7 @@ import { SelectField, TextField, type Option } from "./form-fields";
 
 type ProductFormProps = {
   product?: Product;
-  options: { categories: Option[]; brands: Option[]; suppliers: Option[] };
+  options: { suppliers: Option[] };
   onDone: () => void;
 };
 
@@ -146,10 +147,10 @@ export function ProductForm({ product, options, onDone }: ProductFormProps) {
           <CardContent className="grid gap-4 md:grid-cols-3">
             <TextField id="productName" label="Nama produk" maxLength={200} value={values.productName}
               error={errors.productName} onChange={(e) => setInfo("productName", e.target.value)} />
-            <SelectField id="categoryId" label="Kategori" placeholder="Pilih kategori" value={values.categoryId}
-              options={options.categories} error={errors.categoryId} onChange={(v) => setInfo("categoryId", v)} />
-            <SelectField id="brandId" label="Merek" placeholder="Pilih merek" value={values.brandId}
-              options={options.brands} error={errors.brandId} onChange={(v) => setInfo("brandId", v)} />
+            <CategorySelect id="categoryId" value={values.categoryId} error={errors.categoryId}
+              onChange={(v) => setInfo("categoryId", v)} />
+            <BrandSelect id="brandId" value={values.brandId} error={errors.brandId}
+              onChange={(v) => setInfo("brandId", v)} />
           </CardContent>
         </Card>
 
