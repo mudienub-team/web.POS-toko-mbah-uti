@@ -26,6 +26,7 @@ type ProductFormProps = {
   onDone: () => void;
   /** Called instead of onDone when a new batch-tracked product is ready for its batches. */
   onCreatedWithBatches: (productId: string) => void;
+  onRegisterBarcode: (productId: string) => void;
 };
 
 const VARIANT_INPUTS = [
@@ -37,13 +38,14 @@ const VARIANT_INPUTS = [
   { field: "minimumStock", label: "Stok minimum", numeric: true },
 ] as const;
 
-export function ProductForm({ product, options, onDone, onCreatedWithBatches }: ProductFormProps) {
+export function ProductForm({ product, options, onDone, onCreatedWithBatches, onRegisterBarcode }: ProductFormProps) {
   const [initial] = useState(() => toFormValues(product));
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FormErrors>({});
   const [reason, setReason] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isBatchTracked, setIsBatchTracked] = useState(false);
+  const createdProductId = useRef<string | null>(null);
   const createdBatchProductId = useRef<string | null>(null);
   // Steps already accepted by the server, so a retry never creates duplicates.
   const completedSteps = useRef(new Set<string>());
@@ -90,6 +92,7 @@ export function ProductForm({ product, options, onDone, onCreatedWithBatches }: 
     };
     if (!product) {
       const response = await createProduct({ ...info, variants: values.variants.map(toPayload) });
+      createdProductId.current = response.data.data.product.productId;
       if (isBatchTracked) {
         // The product already exists here, so a failure must not lead to a second create.
         try {
@@ -146,6 +149,13 @@ export function ProductForm({ product, options, onDone, onCreatedWithBatches }: 
           ? "Produk disimpan. Perubahan harga jual menunggu persetujuan Owner."
           : "Produk berhasil disimpan.",
       );
+      const newId = createdProductId.current;
+      if (newId) {
+        toast.info("Produk baru belum memiliki barcode.", {
+          action: { label: "Daftarkan barcode", onClick: () => onRegisterBarcode(newId) },
+          duration: 10000,
+        });
+      }
       if (createdBatchProductId.current) onCreatedWithBatches(createdBatchProductId.current);
       else onDone();
     } catch (error) {
