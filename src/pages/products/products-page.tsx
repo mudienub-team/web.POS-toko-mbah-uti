@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { PencilIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { BanIcon, PencilIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/molecules/page-header";
@@ -8,15 +8,24 @@ import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BrandSelect, CategorySelect } from "@/features/master-data/components/master-select";
+import { DeactivateProductDialog } from "@/features/products/components/deactivate-product-dialog";
+import { OptionSelect } from "@/features/products/components/form-fields";
+import type { Product, ProductListParams } from "@/features/products/types";
 import { formatRupiah } from "@/lib/format";
 import { getProducts } from "@/services/product-service";
 
 const PAGE_SIZE = 10;
 const ALL = "all";
+const STATUS_OPTIONS = [
+  { value: ALL, label: "Semua status" },
+  { value: "active", label: "Aktif" },
+  { value: "inactive", label: "Nonaktif" },
+];
 
 export default function ProductsPage() {
   const [keyword, setKeyword] = useState("");
-  const [filters, setFilters] = useState({ search: "", categoryId: ALL, brandId: ALL, page: 1 });
+  const [filters, setFilters] = useState({ search: "", categoryId: ALL, brandId: ALL, status: ALL, page: 1 });
+  const [productToDeactivate, setProductToDeactivate] = useState<Product | null>(null);
 
   // Debounce typing before hitting the server.
   useEffect(() => {
@@ -33,6 +42,7 @@ export default function ProductsPage() {
     search: filters.search || undefined,
     categoryId: filters.categoryId === ALL ? undefined : filters.categoryId,
     brandId: filters.brandId === ALL ? undefined : filters.brandId,
+    status: filters.status === ALL ? undefined : (filters.status as ProductListParams["status"]),
   };
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["products", "list", params],
@@ -56,7 +66,7 @@ export default function ProductsPage() {
         }
       />
 
-      <div className="grid gap-2 md:grid-cols-[1fr_14rem_14rem]">
+      <div className="grid gap-2 md:grid-cols-[1fr_12rem_12rem_10rem]">
         <InputGroup>
           <InputGroupAddon><SearchIcon /></InputGroupAddon>
           <InputGroupInput aria-label="Cari produk" placeholder="Cari nama produk" value={keyword}
@@ -66,6 +76,8 @@ export default function ProductsPage() {
           onChange={(categoryId) => setFilters((c) => ({ ...c, categoryId, page: 1 }))} />
         <BrandSelect includeAll value={filters.brandId}
           onChange={(brandId) => setFilters((c) => ({ ...c, brandId, page: 1 }))} />
+        <OptionSelect value={filters.status} options={STATUS_OPTIONS} placeholder="Pilih status"
+          onChange={(status) => setFilters((c) => ({ ...c, status, page: 1 }))} />
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
@@ -76,13 +88,14 @@ export default function ProductsPage() {
               <TableHead>Kategori</TableHead>
               <TableHead>Merek</TableHead>
               <TableHead>Varian dan harga jual</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {message ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                   {message}
                   {error && <Button variant="link" onClick={() => refetch()}>Coba lagi</Button>}
                 </TableCell>
@@ -100,11 +113,19 @@ export default function ProductsPage() {
                       </div>
                     ))}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell>{product.status === "active" ? "Aktif" : "Nonaktif"}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
                     <Button variant="ghost" size="sm" nativeButton={false} render={<Link to={String(product.productId)} />}>
                       <PencilIcon />
                       Ubah
                     </Button>
+                    {product.status === "active" && (
+                      <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive"
+                        onClick={() => setProductToDeactivate(product)}>
+                        <BanIcon />
+                        Nonaktifkan
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))
@@ -121,6 +142,20 @@ export default function ProductsPage() {
           <Button variant="outline" size="sm" disabled={filters.page >= totalPages}
             onClick={() => setFilters((c) => ({ ...c, page: c.page + 1 }))}>Berikutnya</Button>
         </div>
+      )}
+
+      {productToDeactivate && (
+        <DeactivateProductDialog
+          product={productToDeactivate}
+          onClose={() => setProductToDeactivate(null)}
+          onDeactivated={() => {
+            setProductToDeactivate(null);
+            // The last active row on a page leaves the list, so step back one page.
+            if (filters.status === "active" && filters.page > 1 && data?.products.length === 1) {
+              setFilters((c) => ({ ...c, page: c.page - 1 }));
+            }
+          }}
+        />
       )}
     </>
   );
