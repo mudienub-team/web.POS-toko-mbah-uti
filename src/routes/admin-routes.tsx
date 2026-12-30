@@ -10,6 +10,10 @@ const AdminDashboardPage = lazy(
 );
 
 const UsersPage = lazy(() => import("@/pages/users/users-page"));
+const ProductsPage = lazy(() => import("@/pages/products/products-page"));
+const ProductFormPage = lazy(
+  () => import("@/pages/products/product-form-page"),
+);
 
 /**
  * Seluruh route role admin (prefix `/adm`). Modul ini di-load lazy dari
@@ -22,7 +26,10 @@ export default function AdminRoutes() {
       <Route index element={<Navigate to={ROLE_HOME.admin} replace />} />
       <Route path="dashboard" element={<AdminDashboardPage />} />
       <Route path="users" element={<UsersPage />} />
-      {renderPlaceholderRoutes("admin", ["users"])}
+      <Route path="products" element={<ProductsPage />} />
+      <Route path="products/new" element={<ProductFormPage />} />
+      <Route path="products/:productId" element={<ProductFormPage />} />
+      {renderPlaceholderRoutes("admin", ["users", "products"])}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
