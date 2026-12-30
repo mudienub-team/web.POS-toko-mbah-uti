@@ -1,6 +1,6 @@
 import api from "@/lib/axios";
 import type {
-  Brand, Category, Product, ProductInfo, ProductListData, ProductListParams, Supplier, VariantPayload,
+  Product, ProductInfo, ProductListData, ProductListParams, Supplier, VariantPayload,
 } from "@/features/products/types";
 import type { ApiResponse } from "@/types/api";
 
@@ -13,14 +13,8 @@ export const getProduct = async (id: string) =>
 
 export async function getProductOptions() {
   const params = { limit: 100 };
-  const [{ categories }, { brands }, { suppliers }] = await Promise.all([
-    get<{ categories: Category[] }>("/categories", params),
-    get<{ brands: Brand[] }>("/brands", params),
-    get<{ suppliers: Supplier[] }>("/suppliers", { ...params, status: "active" }),
-  ]);
+  const { suppliers } = await get<{ suppliers: Supplier[] }>("/suppliers", { ...params, status: "active" });
   return {
-    categories: categories.map((c) => ({ value: String(c.categoryId), label: c.categoryName })),
-    brands: brands.map((b) => ({ value: String(b.brandId), label: b.brandName })),
     suppliers: suppliers.map((s) => ({ value: String(s.supplierId), label: s.supplierName })),
   };
 }
